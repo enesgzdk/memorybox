@@ -1,0 +1,645 @@
+:root {
+    --bg-color: #0b0a0c;
+    --panel-bg: rgba(255, 255, 255, 0.04);
+    --panel-border: rgba(255, 255, 255, 0.08);
+    --text-primary: #ffffff;
+    --text-secondary: #9aa0a6;
+    --accent-color: #d1bfae;
+    --accent-hover: #bda894;
+    --danger-color: #ff453a; 
+    --success-color: #30d158;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    touch-action: manipulation; /* Allows sliding but prevents double-tap zoom */
+    -webkit-user-select: none; /* Prevents double-tap selection zoom */
+    user-select: none;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    background: radial-gradient(circle at 50% -20%, rgba(30, 25, 30, 1) 0%, var(--bg-color) 70%);
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+    color: var(--text-primary);
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: var(--panel-bg);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--panel-border);
+}
+
+.status-indicator .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--text-secondary);
+    transition: background-color 0.3s ease;
+}
+
+.status-indicator.connected .dot {
+    background-color: var(--success-color);
+    box-shadow: 0 0 8px rgba(52, 199, 89, 0.5);
+}
+
+/* Main 3D Prism Area */
+.prism-section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    width: 100%;
+    margin-bottom: 10px;
+    min-height: 0;
+}
+
+.nav-btn {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.05);
+}
+
+.nav-btn:active {
+    transform: scale(0.95);
+}
+
+.prism-container {
+    flex: 1;
+    height: 400px;
+    perspective: 1200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: visible;
+}
+
+.prism {
+    width: 240px;
+    height: 336px;
+    position: relative;
+    transform-style: preserve-3d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.prism-item {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.7s ease, filter 0.7s ease;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    background-color: #111;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.prism-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Fallback placeholder when sample images are not present */
+.prism-item .placeholder-face {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(145deg, #1b191f, #100f13);
+    color: var(--text-secondary);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.prism-item .placeholder-face span {
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--accent-color);
+}
+
+/* Face 8: Black screen / standby state */
+.prism-item.black-screen {
+    background: linear-gradient(135deg, #111, #000);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.prism-item.black-screen::after {
+    content: 'Standby / Off';
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* 3D States */
+.prism-item.active {
+    transform: translateX(0) translateZ(0) rotateY(0) scale(1);
+    opacity: 1;
+    z-index: 3;
+    filter: brightness(1.1);
+}
+
+.prism-item.prev {
+    transform: translateX(-65%) translateZ(-150px) rotateY(35deg) scale(0.85);
+    opacity: 0.4;
+    z-index: 2;
+    filter: brightness(0.5);
+}
+
+.prism-item.next {
+    transform: translateX(65%) translateZ(-150px) rotateY(-35deg) scale(0.85);
+    opacity: 0.4;
+    z-index: 2;
+    filter: brightness(0.5);
+}
+
+.prism-item.hidden {
+    transform: translateX(0) translateZ(-300px) scale(0.5);
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.index-display {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+/* Control Panel */
+.control-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 16px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    margin-bottom: 10px;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.row-group {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.control-header label, .row-group label {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.speed-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-color);
+    background: rgba(209, 191, 174, 0.1); /* Match accent color */
+    padding: 3px 8px;
+    border-radius: 10px;
+}
+
+.divider {
+    height: 1px;
+    background: var(--panel-border);
+    margin: 20px 0;
+}
+
+/* Custom Slider */
+.slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+    transition: background 0.2s;
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    border: 2px solid var(--bg-color);
+}
+
+.slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    border: 2px solid var(--bg-color);
+}
+
+/* Custom Toggle Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.switch input { 
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider-toggle {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.1);
+    transition: .4s;
+}
+
+.slider-toggle:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+input:checked + .slider-toggle {
+    background-color: var(--success-color);
+}
+
+input:focus + .slider-toggle {
+    box-shadow: 0 0 1px var(--success-color);
+}
+
+input:checked + .slider-toggle:before {
+    transform: translateX(20px);
+}
+
+.slider-toggle.round {
+    border-radius: 34px;
+}
+
+.slider-toggle.round:before {
+    border-radius: 50%;
+}
+
+/* Custom Select */
+.custom-select {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-primary);
+    border: 1px solid var(--panel-border);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23a8a3a0%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px top 50%;
+    background-size: 10px auto;
+    padding-right: 32px;
+    transition: all 0.2s;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.custom-select:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.custom-select option {
+    background: var(--bg-color);
+    color: var(--text-primary);
+}
+
+/* Power Icon Button */
+.power-icon-btn {
+    background: rgba(255, 59, 48, 0.15);
+    color: var(--danger-color);
+    border: 1px solid rgba(255, 59, 48, 0.3);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    outline: none;
+}
+
+.power-icon-btn:active {
+    transform: scale(0.90);
+}
+
+.power-icon-btn.off {
+    background: rgba(52, 199, 89, 0.15);
+    color: var(--success-color);
+    border-color: rgba(52, 199, 89, 0.3);
+}
+
+/* Calibration Button */
+.cal-icon-btn {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    outline: none;
+}
+.cal-icon-btn:hover {
+    color: var(--accent-color);
+    background: rgba(255,255,255,0.05);
+}
+.cal-icon-btn:active {
+    transform: scale(0.90);
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.modal-overlay.active {
+    display: flex;
+}
+.modal-content {
+    background: #1c1a1f;
+    border: 1px solid var(--panel-border);
+    padding: 30px 25px;
+    border-radius: 24px;
+    width: 92%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+    transform: translateY(20px);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.modal-overlay.active .modal-content {
+    transform: translateY(0);
+}
+.modal-title {
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+}
+.settings-section {
+    text-align: left;
+}
+.settings-section h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-color);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.modal-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+.modal-actions {
+    display: flex;
+    gap: 12px;
+}
+.btn-primary, .btn-secondary {
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+.btn-primary {
+    background: var(--accent-color);
+    color: #1a1a1a;
+}
+.btn-primary:active { transform: scale(0.95); }
+.btn-secondary {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--panel-border);
+}
+.btn-secondary:active { transform: scale(0.95); }
+
+/* Mobile Adjustments */
+@media (max-height: 700px) {
+    .prism-container {
+        height: 320px;
+    }
+    .prism {
+        width: 180px;
+        height: 252px;
+    }
+    .header {
+        margin-bottom: 10px;
+    }
+    .control-panel {
+        padding: 12px;
+    }
+    .app-container {
+        padding: 12px;
+    }
+}
+
+/* Splash Screen */
+.splash-screen {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #0b0a0c;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 1.2s, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), filter 1.2s ease;
+}
+
+.splash-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.1);
+    filter: blur(10px);
+}
+
+.splash-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+}
+
+.splash-title {
+    font-size: 26px;
+    font-weight: 300;
+    letter-spacing: 6px;
+    margin: 0;
+    text-transform: uppercase;
+    
+    /* Shimmer Effect */
+    background: linear-gradient(
+        to right,
+        #3a3530 20%,
+        var(--accent-color) 40%,
+        var(--accent-color) 60%,
+        #3a3530 80%
+    );
+    background-size: 200% auto;
+    color: #000;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 2.5s linear infinite;
+}
+
+@keyframes shine {
+    to { background-position: 200% center; }
+}
+
+/* Loader Line */
+.splash-loader-line {
+    width: 140px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.05);
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+}
+
+.splash-loader-line::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    width: 40%;
+    background: var(--accent-color);
+    box-shadow: 0 0 8px var(--accent-color);
+    animation: loading-line 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes loading-line {
+    0% { left: -40%; }
+    100% { left: 100%; }
+}
+
+@media (max-width: 380px) {
+    .prism {
+        width: 210px;
+        height: 294px;
+    }
+    .nav-btn {
+        width: 40px;
+        height: 40px;
+    }
+}
